@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using TeamTaskManagementPortal.Models;
+using TaskTeamManagementPortal.Models;
 
 namespace TaskTeamManagementPortal.Data
 {

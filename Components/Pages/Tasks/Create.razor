@@ -1,0 +1,91 @@
+﻿@page "/tasks/create"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Radzen
+@using Radzen.Blazor
+@using TaskTeamManagementPortal.Models
+@using TaskTeamManagementPortal.Data
+@using Microsoft.EntityFrameworkCore
+
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<h3>Create Task</h3>
+
+<RadzenTemplateForm TItem="TaskItem" Data="@taskItem" Submit="@CreateTask">
+    <RadzenStack Gap="1rem">
+        <RadzenFormField Text="Title">
+            <RadzenTextBox @bind-Value="taskItem.Title" Name="Title" />
+        </RadzenFormField>
+
+        <RadzenFormField Text="Description">
+            <RadzenTextArea @bind-Value="taskItem.Description" Name="Description" />
+        </RadzenFormField>
+
+        <RadzenFormField Text="Due Date">
+            <RadzenDatePicker @bind-Value="taskItem.DueDate" Name="DueDate" />
+        </RadzenFormField>
+
+        <RadzenFormField Text="Priority">
+            <RadzenDropDown @bind-Value="taskItem.Priority"
+                            Data="@priorities"
+                            Name="Priority" />
+        </RadzenFormField>
+
+        <RadzenFormField Text="Assigned To">
+            <RadzenDropDown @bind-Value="taskItem.AssignedToId"
+                            Data="@users"
+                            TextProperty="Email"
+                            ValueProperty="Id"
+                            Name="AssignedToId" />
+        </RadzenFormField>
+
+        <RadzenButton Text="Create Task" ButtonType="ButtonType.Submit" />
+
+    </RadzenStack>
+</RadzenTemplateForm>
+
+
+
+
+@code 
+{
+    private TaskItem taskItem = new()
+        {
+            DueDate = DateTime.Today.AddDays(1)
+        };
+
+    private TaskItemPriority[] priorities = Enum.GetValues<TaskItemPriority>();
+
+    private List<ApplicationUser> users = [];
+
+    protected override void OnInitialized()
+    {
+        users = UserManager.Users.ToList();
+    }
+
+    private async Task CreateTask()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var currentUser = await UserManager.GetUserAsync(authState.User);
+
+        if (currentUser is null)
+        {
+            return;
+        }
+
+        taskItem.CreatedById = currentUser.Id;
+        taskItem.CreatedDate = DateTime.UtcNow;
+        taskItem.Status = TaskItemStatus.Outstanding;
+
+        DbContext.TaskItems.Add(taskItem);
+        await DbContext.SaveChangesAsync();
+
+        NavigationManager.NavigateTo("/tasks");
+    }
+}

@@ -1,0 +1,79 @@
+﻿@page "/tasks"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Radzen
+@using Radzen.Blazor
+@using TaskTeamManagementPortal.Models
+@using TaskTeamManagementPortal.Data
+
+@inject ApplicationDbContext DbContext
+
+<h3>All Tasks</h3>
+
+<RadzenTextBox Placeholder="Search Text..."
+               @bind-Value="searchText"
+               Change="@SearchTasks"
+               Style="width: 100%; margin-bottom: 1rem;" />
+
+
+
+<RadzenDataGrid Data="@taskItems"
+                TItem="TaskItem"
+                AllowPaging="true"
+                PageSize="10"
+                AllowSorting="true"
+                AllowFiltering="true">
+    <Columns>
+        <RadzenDataGridColumn TItem="TaskItem" Property="Title" Title="Title" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="DueDate" Title="Due Date" FormatString="{0:yyyy/MM/dd}" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="Priority" Title="Priority" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="Status" Title="Status" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="AssignedTo.Email" Title="Assigned To" />
+        <RadzenDataGridColumn TItem="TaskItem" Property="CreatedBy.Email" Title="Created By" />
+    </Columns>
+
+</RadzenDataGrid>
+
+
+
+
+@code
+{
+    private List<TaskItem> allTaskItems = [];
+    private List<TaskItem> taskItems = [];
+    private string searchText = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        allTaskItems = await DbContext.TaskItems
+        .Include(task => task.AssignedTo)
+        .Include(task => task.CreatedBy)
+        .OrderBy(task => task.DueDate)
+        .ToListAsync();
+
+        taskItems = allTaskItems;
+    }
+
+    private void SearchTasks()
+    {
+        if(string.IsNullOrWhiteSpace(searchText))
+        {
+            taskItems = allTaskItems;
+            return;
+        }
+
+        taskItems = allTaskItems.Where(task =>
+                    task.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    (task.Description != null && task.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                    task.Priority.ToString().Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                    task.Status.ToString().Contains(searchText, StringComparison.OrdinaIgnoreCase) ||
+                    (task.AssignedTo?.Email != null && task.AssignedTo.Email.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                    (task.CreatedBy?.Email != null && task.CreatedBy.Email.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+                   .ToList();
+    }
+
+    
+
+}

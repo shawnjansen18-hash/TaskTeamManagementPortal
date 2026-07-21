@@ -1,7 +1,7 @@
 ﻿using TaskTeamManagementPortal.Data;
 using TaskTeamManagementPortal.Models;
 
-namespace TeamTaskManagementPortal.Models
+namespace TaskTeamManagementPortal.Models
 {
     public class TaskItem
     {
