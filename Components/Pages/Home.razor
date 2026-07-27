@@ -1,7 +1,90 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@attribute [Authorize]
 
-<PageTitle>Home</PageTitle>
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Radzen 
+@using Radzen.Blazor
+@using TaskTeamManagementPortal.Data
+@using TaskTeamManagementPortal.Models
 
-<h1>Hello, world!</h1>
+@inject ApplicationDbContext DbContext
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
-Welcome to your new app.
+<h3>Dashboard</h3>
+
+<RadzenRow Gap="1rem">
+    <RadzenColumn Size="12"" SizeMD="4">
+        <RadzenCard>
+            <h5>Total Tasks</h5>
+            <h2>@totalTasks</h2>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeMD="4">
+        <RadzenCard>
+            <h5>Assigned To Me</h5>
+            <h2>@tasksAssignedToMe</h2>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeMD="4">
+        <RadzenCard>
+            <h5>Created By Me</h5>
+            <h2>@completedTasks</h2>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeMD="4">
+        <RadzenCard>
+            <h5>Completed Tasks</h5>
+            <h2>@completedTasks</h2>
+        </RadzenCard>
+    </RadzenColumn>
+
+    <RadzenColumn Size="12" SizeMD="4">
+        <RadzenCard>
+            <h5>OutstandingTasks</h5>
+            <h2>@outStandingTasks</h2>
+        </RadzenCard>
+    </RadzenColumn>
+
+</RadzenRow>
+
+
+
+@code
+{
+    private int totalTasks;
+    private int tasksAssignedToMe;
+    private int tasksCreatedByMe;
+    private int completedTasks;
+    private int outStandingTasks;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var currentUser = await UserManager.GetUserAsync(authState.User);
+
+        if(currentUser is null)
+        {
+            return;
+        }
+
+        totalTasks = await DbContext.TaskItems.CountAsync();
+
+        tasksAssignedToMe = await DbContext.TaskItems.CountAsync(task => task.AssignedToId == currentUser.Id);
+
+        tasksCreatedByMe = await DbContext.TaskItems.CountAsync(task => task.CreatedById == currentUser.Id);
+
+        completedTasks = await DbContext.TaskItems.CountAsync(task => task.Status == TaskItemStatus.Completed);
+
+        outStandingTasks = await DbContext.TaskItems.CountAsync(Task => Task.Status != TaskItemStatus.Completed);
+
+
+    }
+}
