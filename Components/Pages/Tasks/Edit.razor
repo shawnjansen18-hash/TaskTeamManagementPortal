@@ -13,6 +13,7 @@
 @inject ApplicationDbContext DbContext
 @inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
 
 <h3>Edit Task</h3>
 
@@ -67,12 +68,18 @@ else
     private List<ApplicationUser> users = [];
     private TaskItemPriority[] priorities = Enum.GetValues<TaskItemPriority>();
     private TaskItemStatus[] statuses = Enum.GetValues <TaskItemStatus>();
+    private string originalAssignedToId = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         users = await UserManager.Users.ToListAsync();
 
         taskItem = await DbContext.TaskItems.FirstOrDefaultAsync(task => task.Id == Id);
+
+        if (taskItem is not null)
+        {
+            originalAssignedToId = taskItem.AssignedToId;    
+        }
     }
 
     private async Task UpdateTask()
@@ -82,7 +89,18 @@ else
             return;
         }
 
+        bool assignmentChanged = taskItem.AssignedToId != originalAssignedToId;
+
         await DbContext.SaveChangesAsync();
+
+        if (assignmentChanged)
+        {
+            NotificationService.Notify(NotificationSeverity.Info, "Assignemnt Changed", "The task assignment was updated");
+        }
+        else
+        {
+            NotificationService.Notify(NotificationSeverity.Success, "Task Updated", "The task was updated successfully.");
+        }
         NavigationManager.NavigateTo("/tasks");
     }
 

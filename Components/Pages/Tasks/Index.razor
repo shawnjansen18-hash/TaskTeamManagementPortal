@@ -12,6 +12,7 @@
 @inject ApplicationDbContext DbContext
 @inject NavigationManager NavigationManager
 @inject DialogService DialogService
+@inject NotificationService NotificationService
 
 <h3>All Tasks</h3>
 
@@ -127,6 +128,8 @@
 
         allTaskItems.Remove(task);
         taskItems.Remove(task);
+
+        NotificationService.Notify(NotificationSeverity.Success, "Task Deleted", "The task was successfully deleted");
     }
 
     private async Task MarkCompleted(TaskItem task)

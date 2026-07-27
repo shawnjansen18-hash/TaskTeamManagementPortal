@@ -14,6 +14,7 @@
 @inject ApplicationDbContext DbContext
 @inject NavigationManager NavigationManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NotificationService NotificationService
 
 <h3>Create Task</h3>
 
@@ -85,7 +86,11 @@
 
         DbContext.TaskItems.Add(taskItem);
         await DbContext.SaveChangesAsync();
-
+        
+        NotificationService.Notify(NotificationSeverity.Success, "Task Created", "The task was created successfully");
+        
         NavigationManager.NavigateTo("/tasks");
+
+        
     }
 }
