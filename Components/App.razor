@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using Radzen.Blazor
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -18,6 +19,8 @@
 <body>
     <Routes @rendermode="PageRenderMode" />
     <ReconnectModal />
+    <RadzenDialog />
+    <RadzenNotification />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="_content/Radzen.Blazor/Radzen.Blazor.js"></script>
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>

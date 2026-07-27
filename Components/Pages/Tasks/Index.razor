@@ -10,6 +10,8 @@
 @using TaskTeamManagementPortal.Data
 
 @inject ApplicationDbContext DbContext
+@inject NavigationManager NavigationManager
+@inject DialogService DialogService
 
 <h3>All Tasks</h3>
 
@@ -33,6 +35,25 @@
         <RadzenDataGridColumn TItem="TaskItem" Property="Status" Title="Status" />
         <RadzenDataGridColumn TItem="TaskItem" Property="AssignedTo.Email" Title="Assigned To" />
         <RadzenDataGridColumn TItem="TaskItem" Property="CreatedBy.Email" Title="Created By" />
+
+        <RadzenDataGridColumn TItem="TaskItem" Title="Actions">
+            <Template Context="task">
+                <RadzenButton Text="Details"
+                              Size="ButtonSize.Small"
+                              Click="@(() => ViewDetails(task))" />
+
+                <RadzenButton Text="Edit"
+                              Size="ButtonSize.Small"
+                              ButtonStyle="ButtonStyle.Secondary"
+                              Click="@(() => EditTask(task))" />
+
+                <RadzenButton Text="Delete"
+                              Size="ButtonSize.Small"
+                              ButtonStyle="ButtonStyle.Danger"
+                              Click="@(() => DeleteTask(task))" />
+            </Template>
+        </RadzenDataGridColumn>
+
     </Columns>
 
 </RadzenDataGrid>
@@ -68,12 +89,36 @@
                     task.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
                     (task.Description != null && task.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
                     task.Priority.ToString().Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-                    task.Status.ToString().Contains(searchText, StringComparison.OrdinaIgnoreCase) ||
+                    task.Status.ToString().Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
                     (task.AssignedTo?.Email != null && task.AssignedTo.Email.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
                     (task.CreatedBy?.Email != null && task.CreatedBy.Email.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
                    .ToList();
     }
 
-    
+    private void ViewDetails(TaskItem task)
+    {
+        NavigationManager.NavigateTo($"/tasks/details/{task.Id}");
+    }
+
+    private void EditTask(TaskItem task)
+    {
+        NavigationManager.NavigateTo($"/tasks/edit/{task.Id}");
+    }
+
+    private async Task DeleteTask(TaskItem task)
+    {
+        bool? confirmed = await DialogService.Confirm($"Are you sure you want to delete '{task.Title}'?", "Delete Task");
+
+        if(confirmed != true)
+        {
+            return;
+        }
+
+        DbContext.TaskItems.Remove(task);
+        await DbContext.SaveChangesAsync();
+
+        allTaskItems.Remove(task);
+        taskItems.Remove(task);
+    }
 
 }

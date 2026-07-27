@@ -1,0 +1,89 @@
+﻿@page "/tasks/edit/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Radzen
+@using Radzen.Blazor
+@using TaskTeamManagementPortal.Models
+@using TaskTeamManagementPortal.Data
+
+@inject ApplicationDbContext DbContext
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager NavigationManager
+
+<h3>Edit Task</h3>
+
+@if (taskItem is null)
+{
+    <p>Loading task...</p>
+}
+else
+{
+    <RadzenTemplateForm TItem="TaskItem" Data="@taskItem" Submit="@UpdateTask">
+        <RadzenStack Gap="1rem">
+            <RadzenFormField Text="Title">
+                <RadzenTextBox @bind-Value="taskItem.Title" Name="Title" />
+            </RadzenFormField>
+
+            <RadzenFormField Text="Description">
+                <RadzenTextArea @bind-Value="taskItem.Description" Name="Description" />            
+            </RadzenFormField>
+
+            <RadzenFormField Text="Due Date">
+                <RadzenDatePicker @bind-Value="taskItem.DueDate" Name="DueDate" />
+            </RadzenFormField>
+
+            <RadzenFormField Text="Priority">
+                <RadzenDropDown @bind-Value="taskItem.Priority" Data="@priorities" Name="Priority" />
+            </RadzenFormField>
+
+            <RadzenFormField Text="Status">
+                <RadzenDropDown @bind-Value="taskItem.Status" Data="@statuses" Name="Status" />
+            </RadzenFormField>
+
+            <RadzenFormField Text="Assigned To">
+                <RadzenDropDown @bind-Value="taskItem.AssignedToId" Data="@users" TextProperty="Email" ValueProperty="Id" Name="AssignedToId" />
+            </RadzenFormField>
+
+            <RadzenButton Text="Save Changes" ButtonType="ButtonType.Submit" />
+            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Light" Click="@(() => NavigationManager.NavigateTo("/tasks"))" />
+
+        </RadzenStack>
+    </RadzenTemplateForm>
+}
+
+
+
+
+@code
+{
+    [Parameter]
+    public int Id { get; set; }
+
+    private TaskItem? taskItem;
+    private List<ApplicationUser> users = [];
+    private TaskItemPriority[] priorities = Enum.GetValues<TaskItemPriority>();
+    private TaskItemStatus[] statuses = Enum.GetValues <TaskItemStatus>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        users = await UserManager.Users.ToListAsync();
+
+        taskItem = await DbContext.TaskItems.FirstOrDefaultAsync(task => task.Id == Id);
+    }
+
+    private async Task UpdateTask()
+    {
+        if (taskItem is null)
+        {
+            return;
+        }
+
+        await DbContext.SaveChangesAsync();
+        NavigationManager.NavigateTo("/tasks");
+    }
+
+}

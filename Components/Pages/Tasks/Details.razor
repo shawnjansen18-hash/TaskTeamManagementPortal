@@ -1,0 +1,55 @@
+﻿@page "/tasks/details/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Radzen
+@using Radzen.Blazor
+@using TaskTeamManagementPortal.Models
+@using TaskTeamManagementPortal.Data
+
+@inject ApplicationDbContext DbContext
+@inject NavigationManager NavigationManager
+
+<h3> Task Details</h3>
+
+@if (taskItem is null)
+{
+    <p> Loading task...</p>
+}
+else
+{
+    <RadzenCard>
+        <h4>@taskItem.Title</h4>
+        
+        <p><strong>Description: </strong> @taskItem.Description</p>
+        <p><strong>Due Date: </strong> @taskItem.DueDate.ToString("yyyy/MM/dd")</p>
+        <p><strong>Priority: </strong> taskItem.Priority</p>
+        <p><strong>Status: </strong> @taskItem.Status</p>
+        <p><strong>Assigned To: </strong> @taskItem.AssignedTo?.Email</p>
+        <p><strong>Created By: </strong> @taskItem.CreatedBy?.Email</p>
+        <p><strong>Created Date: </strong> @taskItem.CreatedDate.ToString("yyyy-MM-dd HH:mm")</p>
+
+        <RadzenButton Text="Back" Click="@(() => NavigationManager.NavigateTo("/tasks"))" />
+
+    </RadzenCard>
+}
+
+
+
+@code
+{
+    [Parameter]
+    public int Id { get; set; }
+
+    private TaskItem? taskItem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        taskItem = await DbContext.TaskItems
+                   .Include(task => task.AssignedTo)
+                   .Include(task => task.CreatedBy)
+                   .FirstOrDefaultAsync(task => task.Id == Id);
+    }
+}

@@ -1,0 +1,88 @@
+﻿@page "/tasks/my"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Radzen
+@using Radzen.Blazor
+@using TaskTeamManagementPortal.Data
+@using TaskTeamManagementPortal.Models
+
+@inject ApplicationDbContext DbContext
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+
+<h3>My Tasks</h3>
+
+@if (taskItems.Count == 0)
+{
+    <p>No tasks are currently assigned to you.</p>
+}
+else
+{
+    <RadzenDataGrid Data="@taskItems"
+                    TItem ="TaskItem"
+                    AllowPaging="true"
+                    PageSize="10"
+                    AllowSorting="true"
+                    AllowFiltering="true" >
+        <Columns>
+            <RadzenDataGridColumn TItem="TaskItem" Property="Title" Title="Title" />
+            <RadzenDataGridColumn TItem="TaskItem" Property="DueDate" Title="Due Date" FormatString="{0:yyyy/MM/dd}" />
+            <RadzenDataGridColumn TItem="TaskItem" Property="Priority" Title="Priority" />
+            <RadzenDataGridColumn TItem="TaskItem" Property="Status" Title="Status" />
+            <RadzenDataGridColumn TItem="TaskItem" Property="CreatedBy.Email" Title="Created By" />
+
+            <RadzenDataGridColumn TItem="TaskItem" Title="Actions">
+                <Template Context="task">
+                    <RadzenButton Text="Details"
+                                  Size="ButtonSize.Small"
+                                  Click="@(() => ViewDetails(task))" />
+
+                    <RadzenButton Text="Edit"
+                                  Size="ButtonSize.Small"
+                                  Click="@(() => EditTask(task))" /> 
+                </Template>
+            </RadzenDataGridColumn>
+
+        </Columns>
+                    
+    </RadzenDataGrid>
+
+}
+
+
+@code 
+{
+    private List<TaskItem> taskItems = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var currentUser = await UserManager.GetUserAsync(authState.User);  
+
+        if (currentUser is null)
+        {
+            return;
+        }
+
+        taskItems = await DbContext.TaskItems.Include(task => task.CreatedBy)
+                                             .Where(task => task.AssignedToId == currentUser.Id)
+                                             .OrderBy(task => task.DueDate)
+                                             .ToListAsync();
+    }
+
+    private void ViewDetails(TaskItem task)
+    {
+        NavigationManager.NavigateTo($"/tasks/details/{task.Id}");
+    }
+
+    private void EditTask(TaskItem task)
+    {
+        NavigationManager.NavigateTo($"/tasks/edit/{task.Id}");
+    }
+}
