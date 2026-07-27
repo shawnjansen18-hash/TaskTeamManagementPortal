@@ -4,7 +4,7 @@
     {
         Outstanding,
         InProgress,
-        Complete
+        Completed
 
     }
 }

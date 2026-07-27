@@ -51,6 +51,14 @@
                               Size="ButtonSize.Small"
                               ButtonStyle="ButtonStyle.Danger"
                               Click="@(() => DeleteTask(task))" />
+                              
+                @if (task.Status != TaskItemStatus.Completed)
+                {
+                    <RadzenButton Text="Complete"
+                                  Size="ButtonSize.Small"
+                                  ButtonStyle="ButtonStyle.Success"
+                                  Click="@(() => MarkCompleted(task))" />
+                }
             </Template>
         </RadzenDataGridColumn>
 
@@ -119,6 +127,13 @@
 
         allTaskItems.Remove(task);
         taskItems.Remove(task);
+    }
+
+    private async Task MarkCompleted(TaskItem task)
+    {
+        task.Status = TaskItemStatus.Completed;
+
+        await DbContext.SaveChangesAsync();
     }
 
 }

@@ -46,6 +46,14 @@ else
                     <RadzenButton Text="Edit"
                                   Size="ButtonSize.Small"
                                   Click="@(() => EditTask(task))" /> 
+
+                    @if(task.Status != TaskItemStatus.Completed)
+                    {
+                        <RadzenButton Text="Complete"
+                                      Size="ButtonSize.Small"
+                                      ButtonStyle="ButtonStyle.Success"
+                                      Click="@(() => MarkCompleted(task))" />
+                    }
                 </Template>
             </RadzenDataGridColumn>
 
@@ -57,8 +65,8 @@ else
 
 
 @code 
-{
-    private List<TaskItem> taskItems = [];
+                    {
+                        private List<TaskItem> taskItems = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -67,13 +75,13 @@ else
 
         if (currentUser is null)
         {
-            return;
+                    return;
         }
 
         taskItems = await DbContext.TaskItems.Include(task => task.CreatedBy)
-                                             .Where(task => task.AssignedToId == currentUser.Id)
-                                             .OrderBy(task => task.DueDate)
-                                             .ToListAsync();
+                                                     .Where(task => task.AssignedToId == currentUser.Id)
+                                                     .OrderBy(task => task.DueDate)
+                                                     .ToListAsync();
     }
 
     private void ViewDetails(TaskItem task)
@@ -85,4 +93,11 @@ else
     {
         NavigationManager.NavigateTo($"/tasks/edit/{task.Id}");
     }
+
+    private async Task MarkCompleted(TaskItem task)
+        {
+            task.Status = TaskItemStatus.Completed;
+
+            await DbContext.SaveChangesAsync();
+        }
 }
