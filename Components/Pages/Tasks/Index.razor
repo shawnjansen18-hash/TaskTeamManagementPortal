@@ -137,6 +137,8 @@
         task.Status = TaskItemStatus.Completed;
 
         await DbContext.SaveChangesAsync();
+
+        NotificationService.Notify(NotificationSeverity.Success, "Task Completed", "The task was marked as completed");
     }
 
 }

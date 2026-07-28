@@ -15,6 +15,7 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
 
 <h3>My Tasks</h3>
 
@@ -99,5 +100,7 @@ else
             task.Status = TaskItemStatus.Completed;
 
             await DbContext.SaveChangesAsync();
+
+            NotificationService.Notify(NotificationSeverity.Success, "Task Completed", "The task was marked as completed");
         }
 }
