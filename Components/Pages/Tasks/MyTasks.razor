@@ -66,8 +66,8 @@ else
 
 
 @code 
-                    {
-                        private List<TaskItem> taskItems = [];
+{
+    private List<TaskItem> taskItems = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -96,11 +96,11 @@ else
     }
 
     private async Task MarkCompleted(TaskItem task)
-        {
-            task.Status = TaskItemStatus.Completed;
+    {
+        task.Status = TaskItemStatus.Completed;
+         
+        await DbContext.SaveChangesAsync();
 
-            await DbContext.SaveChangesAsync();
-
-            NotificationService.Notify(NotificationSeverity.Success, "Task Completed", "The task was marked as completed");
-        }
+        NotificationService.Notify(NotificationSeverity.Success, "Task Completed", "The task was marked as completed");
+    }
 }
