@@ -23,7 +23,8 @@
 
 
 
-<RadzenDataGrid Data="@taskItems"
+<RadzenDataGrid class="task-grid"
+                Data="@taskItems"
                 TItem="TaskItem"
                 AllowPaging="true"
                 PageSize="10"
@@ -39,6 +40,7 @@
 
         <RadzenDataGridColumn TItem="TaskItem" Title="Actions">
             <Template Context="task">
+                <div class="action-buttons">
                 <RadzenButton Text="Details"
                               Size="ButtonSize.Small"
                               Click="@(() => ViewDetails(task))" />
@@ -60,6 +62,8 @@
                                   ButtonStyle="ButtonStyle.Success"
                                   Click="@(() => MarkCompleted(task))" />
                 }
+
+                </div>
             </Template>
         </RadzenDataGridColumn>
 

@@ -14,42 +14,44 @@
 @inject ApplicationDbContext DbContext
 @inject UserManager<ApplicationUser> UserManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
-
+<div class="page-header">
 <h3>Dashboard</h3>
+<p>Overview of your team's current task activity</p>
+</div>
 
 <RadzenRow Gap="1rem">
-    <RadzenColumn Size="12"" SizeMD="4">
-        <RadzenCard>
-            <h5>Total Tasks</h5>
-            <h2>@totalTasks</h2>
+    <RadzenColumn Size="12" SizeMD="4">
+        <RadzenCard class="summary-card summary-card-total" >
+            <div class="summary-label"><h5>Total Tasks</h5></div>
+            <div class="summary-value"><h2>@totalTasks</h2></div>
         </RadzenCard>
     </RadzenColumn>
 
     <RadzenColumn Size="12" SizeMD="4">
-        <RadzenCard>
-            <h5>Assigned To Me</h5>
-            <h2>@tasksAssignedToMe</h2>
+        <RadzenCard class="summary-card summary-card-assigned">
+            <div class="summary-label"><h5>Assigned To Me</h5></div>
+            <div class="summary-value"><h2>@tasksAssignedToMe</h2></div>
         </RadzenCard>
     </RadzenColumn>
 
     <RadzenColumn Size="12" SizeMD="4">
-        <RadzenCard>
-            <h5>Created By Me</h5>
-            <h2>@tasksCreatedByMe</h2>
+        <RadzenCard class="summary-card summary-card-created">
+            <div class="summary-label"><h5>Created By Me</h5></div>
+            <div class="summary-value"><h2>@tasksCreatedByMe</h2></div>
         </RadzenCard>
     </RadzenColumn>
 
     <RadzenColumn Size="12" SizeMD="4">
-        <RadzenCard>
-            <h5>Completed Tasks</h5>
-            <h2>@completedTasks</h2>
+        <RadzenCard class="summary-card summary-card-completed">
+            <div class="summary-label"><h5>Completed Tasks</h5></div>
+            <div class="summary-value"><h2>@completedTasks</h2></div>
         </RadzenCard>
     </RadzenColumn>
 
     <RadzenColumn Size="12" SizeMD="4">
-        <RadzenCard>
-            <h5>Outstanding Tasks</h5>
-            <h2>@outStandingTasks</h2>
+        <RadzenCard class="summary-card summary-card-outstanding">
+            <div class="summary-label"><h5>Outstanding Tasks</h5></div>
+            <div class="summary-value"><h2>@outstandingTasks</h2></div>
         </RadzenCard>
     </RadzenColumn>
 
@@ -63,7 +65,7 @@
     private int tasksAssignedToMe;
     private int tasksCreatedByMe;
     private int completedTasks;
-    private int outStandingTasks;
+    private int outstandingTasks;
 
     protected override async Task OnInitializedAsync()
     {
@@ -83,7 +85,7 @@
 
         completedTasks = await DbContext.TaskItems.CountAsync(task => task.Status == TaskItemStatus.Completed);
 
-        outStandingTasks = await DbContext.TaskItems.CountAsync(Task => Task.Status != TaskItemStatus.Completed);
+        outstandingTasks = await DbContext.TaskItems.CountAsync(Task => Task.Status != TaskItemStatus.Completed);
 
 
     }

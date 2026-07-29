@@ -17,20 +17,30 @@
 @inject NavigationManager NavigationManager
 @inject NotificationService NotificationService
 
-<h3>My Tasks</h3>
+<div class="page-header page-hearder-actions">
+    <h3>My Tasks</h3>
+
+    <RadzenButton Text="Create"
+                  ButtonStyle="ButtonStyle.Primary"
+                  Click="@(() => NavigationManager.NavigateTo("/tasks/create"))" />
+</div>
 
 @if (taskItems.Count == 0)
 {
+    <div class="empty-state">
+        <h5>No tasks assigned</h5>
     <p>No tasks are currently assigned to you.</p>
+    </div>
 }
 else
 {
-    <RadzenDataGrid Data="@taskItems"
-                    TItem ="TaskItem"
+    <RadzenDataGrid class="task-grid"
+                    Data="@taskItems"
+                    TItem="TaskItem"
                     AllowPaging="true"
                     PageSize="10"
                     AllowSorting="true"
-                    AllowFiltering="true" >
+                    AllowFiltering="true">
         <Columns>
             <RadzenDataGridColumn TItem="TaskItem" Property="Title" Title="Title" />
             <RadzenDataGridColumn TItem="TaskItem" Property="DueDate" Title="Due Date" FormatString="{0:yyyy/MM/dd}" />
@@ -40,6 +50,7 @@ else
 
             <RadzenDataGridColumn TItem="TaskItem" Title="Actions">
                 <Template Context="task">
+                    <div class="action-buttons">
                     <RadzenButton Text="Details"
                                   Size="ButtonSize.Small"
                                   Click="@(() => ViewDetails(task))" />
@@ -55,6 +66,8 @@ else
                                       ButtonStyle="ButtonStyle.Success"
                                       Click="@(() => MarkCompleted(task))" />
                     }
+
+                    </div>
                 </Template>
             </RadzenDataGridColumn>
 
@@ -76,7 +89,7 @@ else
 
         if (currentUser is null)
         {
-                    return;
+            return;
         }
 
         taskItems = await DbContext.TaskItems.Include(task => task.CreatedBy)
