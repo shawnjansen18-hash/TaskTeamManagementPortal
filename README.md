@@ -49,12 +49,6 @@ To create or update the database, run:
 Update-Database
 ```
 
-Or using the .NET CLI:
-
-```powershell
-dotnet ef database update
-```
-
 ## Azure SQL Connection Instructions
 
 Create an Azure SQL Database and update the `DefaultConnection` connection string in configuration.
@@ -98,6 +92,10 @@ Update-Database
 ### Edit Task
 
 ![Edit Task](Screenshots/edit-task.png)
+
+### All Tasks
+
+![All Tasks](Screenshots/all-tasks.png)
 
 ## Assumptions
 
